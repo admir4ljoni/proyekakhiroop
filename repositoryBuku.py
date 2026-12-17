@@ -15,25 +15,6 @@ class RepositoryBuku:
             password=""
         )
 
-    # memuat buku
-    def memuat(self):
-        try: 
-            with open(self.nama_file, "r") as file:
-                for baris in file:
-                    baris = baris.strip()
-                    if baris == "":
-                        continue
-                    buku = Buku.dari_baris(baris)
-                    self.data[buku.kode] = buku
-        except FileNotFoundError:
-            pass
-
-    # menyimpan
-    def simpan(self):
-        with open(self.nama_file, "w") as file:
-            for buku in self.data.values():
-                file.write(buku.ke_baris() + "\n")
-
     # jika ada
     # def ada(self, kode):
     #     return kode in self.data
