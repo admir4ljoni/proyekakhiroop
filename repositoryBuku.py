@@ -12,7 +12,8 @@ class RepositoryBuku:
         self.koneksi = mysql.connector.connect (
             host="localhost",
             user="root",
-            password=""
+            password="",
+            database="db_perpustakaan"
         )
 
     # jika ada
