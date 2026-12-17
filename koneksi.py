@@ -10,3 +10,12 @@ class Koneksi:
         password = cfg["mysql"]["password"]
         database = cfg["mysql"]["database"]
         port = int(cfg["mysql"]["port"])
+
+        self.conn = mysql.connector.connect(
+            host=host,
+            port=port,
+            user=user,
+            password=password,
+            database=database,
+            autocommit=True,
+            )
