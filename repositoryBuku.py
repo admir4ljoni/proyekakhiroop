@@ -1,130 +1,44 @@
-# (menambahkan dengan menggunakan mysql.connector)
-import mysql.connector
-from buku import Buku 
+from buku import Buku
+
 
 class RepositoryBuku:
-    # diganti karena pemrosesan data udah di MySQL
-    # def __init__(self, nama_file):
-    #     self.nama_file = nama_file
-    #     self.data = {} 
+    # koneksi didapat dari class Koneksi (config.ini), jadi bisa localhost maupun server lain
+    def __init__(self, koneksi):
+        self.__koneksi = koneksi
 
-    def __init__(self):
-        self.koneksi = mysql.connector.connect (
-            host="localhost",
-            user="root",
-            password="",
-            database="db_perpustakaan"
-        )
+    # True jika buku dengan kode tersebut sudah ada
+    def ada(self, kode):
+        return self.ambil(kode) is not None
 
-    # jika ada
-    # def ada(self, kode):
-    #     return kode in self.data
-    # buat ngecek 1 baris kode = %s. kalo ketemu maka bakalan True, gaada bakalan False
-    def ada(self):
-        kode = int(input("Masukkan kode buku: "))
-
-        cursor = self.koneksi.cursor()
-        sql = "SELECT * FROM buku WHERE kode = %s"
-        data = (kode,)
-        cursor.execute(sql, data)    
-        hasil = cursor.fetchone()
-        return hasil is not None
-
-       
-
-    # mengambil semua buku
-    # def semua(self):
-    #     return list(self.data.values())
-    # meminta ke sql buat cari 1 baris dengan kode = %s.
-    def semua(self):
-        cursor = self.koneksi.cursor()
-        sql = "SELECT kode, judul, penulis, tahun FROM buku "
-        cursor.execute(sql)    
-        hasil = cursor.fetchall()
-
-        if len(hasil) == 0:
-            print("buku yang kamu cari tidak ada.")
-        else:
-            print("Daftar Buku: ")
-            for baris in hasil:
-                print(baris[0], baris[1], baris[2], baris[3])
-        cursor.close()
-    
-
-    # ambil salah satu data
-    # def ambil(self, kode):
-    #     return self.data.get(kode)
+    # ambil satu buku berdasarkan kode, None jika tidak ada
     def ambil(self, kode):
-        cursor = self.koneksi.cursor()
-        sql = "SELECT kode, judul, penulis, tahun FROM buku WHERE kode = %s"
-        data = (kode,)
-        cursor.execute(sql, data)
+        cursor = self.__koneksi.conn.cursor(dictionary=True)
+        cursor.execute("SELECT kode, judul, penulis, tahun FROM buku WHERE kode = %s", (kode,))
         baris = cursor.fetchone()
         cursor.close()
+        return Buku.dari_row(baris) if baris else None
 
-        if baris is None:
-            return None
-        return Buku(baris[0], baris[1], baris[2], baris[3])
+    # ambil semua buku
+    def semua(self):
+        cursor = self.__koneksi.conn.cursor(dictionary=True)
+        cursor.execute("SELECT kode, judul, penulis, tahun FROM buku ORDER BY kode")
+        hasil = [Buku.dari_row(baris) for baris in cursor.fetchall()]
+        cursor.close()
+        return hasil
 
-    # nambah buku
-    # def taruh(self, buku):
-    #     self.data[buku.kode] = buku
-    #     self.simpan()
-    def tambah(self):
-        buku = dict()
-        kode = input("kode: ")
-        judul = input("judul: ")
-        penulis = input("penulis: ")
-        tahun = input("tahun: ")
-
-        # membuat objek cursor untuk menjalankan kueri atas
-        cursor = self.koneksi.cursor()
-
-        #mengatur kueri
+    # tambah buku baru, atau perbarui jika kode sudah ada
+    def taruh(self, buku):
+        cursor = self.__koneksi.conn.cursor()
         sql = """INSERT INTO buku (kode, judul, penulis, tahun)
-        VALUES (%s, %s, %s, %s)
-        ON DUPLICATE KEY UPDATE
-        judul = %s,
-        penulis = %s,
-        tahun = %s
-    """
-                
-    data = (
-        kode, judul, penulis, tahun, judul, penulis, tahun
-    )
+                 VALUES (%s, %s, %s, %s)
+                 ON DUPLICATE KEY UPDATE judul = %s, penulis = %s, tahun = %s"""
+        data = (buku.kode, buku.judul, buku.penulis, buku.tahun,
+                buku.judul, buku.penulis, buku.tahun)
+        cursor.execute(sql, data)
+        cursor.close()
 
-    # jalankan kueri
-    cursor.execute(sql, data)
-    # hubugnkan ke database
-    self.koneksi.commit()
-    # menutup obyek cursor untuk menghapus semua memory
- 	# selama eksekusi query
-    cursor.close()
-    print("Buku berhasil ditambahkan.")
-
-
-
-    # hapus buku
-    # def hapus(self, kode):
-    #     if kode in self.data:
-    #         del self.data[kode]
-    #         self.simpan()
-
-    # menghapus data buku berdasarkan kode
-    def hapus(self):
-        kode = var(input("Masukkan kode buku: "))
-
-        cursor = self.koneksi.cursor()
-        sql = "DELETE FROM buku  WHERE kode = %s"
-        
-        kueri = (kode,)
-        cursor.execute(sql, kueri)
-        self.koneksi.commit()
-
-        # saumpama ada yang terhapus, maka
-        if cursor.rowcount > 0:
-            print("Buku berhasil dihapus.")
-        else:
-            print("Buku tidak ditemukan")
-
+    # hapus buku berdasarkan kode
+    def hapus(self, kode):
+        cursor = self.__koneksi.conn.cursor()
+        cursor.execute("DELETE FROM buku WHERE kode = %s", (kode,))
         cursor.close()
