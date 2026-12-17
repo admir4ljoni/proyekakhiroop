@@ -16,3 +16,9 @@ ON DUPLICATE KEY  UPDATE
     judul = VALUES(judul),
     penulis = VALUES(penulis),
     tahun = VALUES(tahun);
+
+CREATE TABLE IF NOT EXISTS log_transaksi (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    jenis ENUM('add', 'find', 'delete', 'update') NOT NULL,
+    waktu TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
