@@ -36,3 +36,6 @@ class LayananBuku:
 
     def semua_buku(self) -> list:
         return self.__repo.semua()
+
+    def riwayat_log(self):
+        return self.__log.semua()
