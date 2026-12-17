@@ -1,3 +1,4 @@
 .env
 config.ini
+compose.yaml
 __pycache__/
