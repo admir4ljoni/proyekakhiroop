@@ -1,4 +1,5 @@
-CREATE DATABASE db_perpustakaan;
+CREATE DATABASE IF NOT EXISTS db_perpustakaan;
+USE db_perpustakaan;
 
 CREATE TABLE IF NOT EXISTS buku (
     kode VARCHAR(20) PRIMARY KEY,
