@@ -34,7 +34,7 @@ class LayananBuku:
         self.__log.catat("update")
         return True
 
-    def semua_buku(self) -> list:
+    def semua(self) -> list:
         return self.__repo.semua()
 
     def riwayat_log(self):

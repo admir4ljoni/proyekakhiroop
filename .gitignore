@@ -1,4 +1,4 @@
 .env
 config.ini
-compose.yaml
 __pycache__/
+.commandcode/
